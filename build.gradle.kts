@@ -8,10 +8,7 @@ plugins {
 val repo = providers.gradleProperty("repo").get()
 val netflixDgsVersion = libs.versions.netflixDgs.get()
 
-val pulpogatoRest =
-    libs.pulpogato.rest
-        .get()
-        .module
+val pulpogatoGroup = "io.github.pulpogato"
 val jitpackGroup = "com.github.pulpogato.pulpogato"
 
 group = "io.github.pulpogato"
@@ -52,7 +49,7 @@ repositories {
                     }
                 }
                 filter {
-                    includeGroup(pulpogatoRest.group)
+                    includeGroup(pulpogatoGroup)
                 }
             }
         }
@@ -63,7 +60,7 @@ configurations.configureEach {
     resolutionStrategy.cacheChangingModulesFor(1, "hours")
     if (repo == "jitpack") {
         resolutionStrategy.eachDependency {
-            if (requested.group == pulpogatoRest.group) {
+            if (requested.group == pulpogatoGroup) {
                 useTarget(
                     mapOf(
                         "group" to jitpackGroup,
