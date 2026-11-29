@@ -3,19 +3,5 @@
   "extends": [
     "config:recommended"
   ],
-  "automerge": true,
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/(^|/)gradle\\.properties$/"
-      ],
-      "matchStrings": [
-        "pulpogatoVersion=(?<currentValue>\\S+)"
-      ],
-      "depNameTemplate": "pulpogato/pulpogato",
-      "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^v?(?<version>.*)$"
-    }
-  ]
+  "automerge": true
 }
