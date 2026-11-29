@@ -5,17 +5,19 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
-val repo = property("repo")
-val ghVersion = property("ghVersion")
-val pulpogatoVersion = property("pulpogatoVersion")
+val repo = providers.gradleProperty("repo").get()
+val ghVersion = providers.gradleProperty("ghVersion").get()
+val pulpogatoVersion = providers.gradleProperty("pulpogatoVersion").get()
 val netflixDgsVersion = libs.versions.netflixDgs.get()
 
-group =
+val pulpogatoGroup =
     when (repo) {
         "jitpack" -> "com.github.pulpogato.pulpogato"
-        else -> "io.github.pulpogato"
+        "central", "github" -> "io.github.pulpogato"
+        else -> error("Unknown repo '$repo'. Use one of: central, github, jitpack.")
     }
 
+group = "io.github.pulpogato"
 version = "0.0.1-SNAPSHOT"
 
 java {
@@ -25,56 +27,48 @@ java {
 }
 
 repositories {
+    mavenCentral()
+
     when (repo) {
-        "jitpack" -> {
-            maven {
-                url = uri("https://jitpack.io")
-                content {
-                    includeGroup("com.github.pulpogato.pulpogato")
+        "jitpack" -> exclusiveContent {
+            forRepository {
+                maven {
+                    url = uri("https://jitpack.io")
                 }
             }
-            mavenCentral {
-                content {
-                    excludeGroup("io.github.pulpogato")
-                }
+            filter {
+                includeGroup(pulpogatoGroup)
             }
         }
 
-        "github" -> {
-            maven {
-                url = uri("https://maven.pkg.github.com/pulpogato/pulpogato")
-                content {
-                    includeGroup("io.github.pulpogato")
-                }
-                credentials {
-                    username = property("gpr.user") as String
-                    password = property("gpr.key") as String
-                }
-            }
-            mavenCentral {
-                content {
-                    excludeGroup("io.github.pulpogato")
+        "github" -> exclusiveContent {
+            forRepository {
+                maven {
+                    url = uri("https://maven.pkg.github.com/pulpogato/pulpogato")
+                    credentials {
+                        username = providers.gradleProperty("gpr.user").get()
+                        password = providers.gradleProperty("gpr.key").get()
+                    }
                 }
             }
-        }
-
-        else -> {
-            mavenCentral()
+            filter {
+                includeGroup(pulpogatoGroup)
+            }
         }
     }
 }
 
-configurations.all {
+configurations.configureEach {
     resolutionStrategy.cacheChangingModulesFor(1, "hours")
 }
 
-println("Using repo: $repo, ghVersion: $ghVersion, group: $group, pulpogatoVersion: $pulpogatoVersion")
+println("Using repo: $repo, ghVersion: $ghVersion, pulpogatoGroup: $pulpogatoGroup, pulpogatoVersion: $pulpogatoVersion")
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.netflix.graphql.dgs:graphql-dgs-spring-graphql-starter")
-    implementation("$group:pulpogato-rest-$ghVersion:$pulpogatoVersion")
-    implementation("$group:pulpogato-graphql-$ghVersion:$pulpogatoVersion")
+    implementation("$pulpogatoGroup:pulpogato-rest-$ghVersion:$pulpogatoVersion")
+    implementation("$pulpogatoGroup:pulpogato-graphql-$ghVersion:$pulpogatoVersion")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("com.netflix.graphql.dgs:graphql-dgs-spring-graphql-starter-test")
@@ -87,7 +81,7 @@ dependencyManagement {
     }
 }
 
-tasks.withType<Test> {
+tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }
 
