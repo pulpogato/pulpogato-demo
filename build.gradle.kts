@@ -100,7 +100,7 @@ spotless {
         palantirJavaFormat()
     }
     yaml {
-        prettier()
+        prettier().npmInstallCache(".gradle/spotless-npm-cache")
         target("**/*.yml")
         targetExclude("**/build/**", "**/node_modules/**")
     }

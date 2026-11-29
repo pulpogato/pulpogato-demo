@@ -25,8 +25,12 @@ jobs:
         with:
           java-version: 21
           distribution: zulu
-          cache: gradle
       - uses: gradle/actions/setup-gradle@v6
+      - name: Cache Spotless npm dependencies
+        uses: actions/cache@v6
+        with:
+          path: .gradle/spotless-npm-cache
+          key: spotless-npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build.gradle.kts', 'gradle/libs.versions.toml') }}
       - run: >-
           ./gradlew -Prepo=${{ matrix.repo }} \
               -Pgpr.user=${{ env.GITHUB_ACTOR }} \
