@@ -20,7 +20,9 @@ For GitHub Packages only, set:
 == Dependency management
 
 Look at `build.gradle.kts` for how the Maven group, repositories, and credentials change per source.
-Defaults live in `gradle.properties` (`repo=central`, `ghVersion=fpt`, `pulpogatoVersion`, and so on).
+The default repository (`central`) is set in `gradle.properties`.
+The Pulpogato modules and their shared version are set in `gradle/libs.versions.toml`.
+When `repo=jitpack`, the build rewrites their Maven group to `com.github.pulpogato.pulpogato`.
 
 |===
 | `repo` value | Source
@@ -42,13 +44,6 @@ Build against all three (GitHub Packages is skipped if `GITHUB_ACTOR` is unset):
 ./scripts/build-all.sh
 ----
 
-To change the version of Pulpogato, set `pulpogatoVersion` in `gradle.properties` or on the command line:
-
-[source,bash]
-----
-./scripts/build-all.sh -PpulpogatoVersion=3.6.0
-----
-
 Or build one source at a time:
 
 [source,bash]
@@ -57,11 +52,16 @@ Or build one source at a time:
 
 ./gradlew build -Prepo=github \
     -Pgpr.user="$GITHUB_ACTOR" \
-    -Pgpr.key="$GITHUB_TOKEN" \
-    -PpulpogatoVersion=3.6.0
+    -Pgpr.key="$GITHUB_TOKEN"
 
-./gradlew build -Prepo=jitpack \
-    -PpulpogatoVersion=main-SNAPSHOT
+./gradlew build -Prepo=jitpack
+----
+
+To see the resolved Maven group for Pulpogato REST on JitPack, run the dependency insight report:
+
+[source,bash]
+----
+./gradlew -Prepo=jitpack dependencyInsight --configuration runtimeClasspath --dependency pulpogato-rest-fpt
 ----
 
 == Running the app
