@@ -1,6 +1,6 @@
 [versions]
 netflixDgs = "12.2.0"
-pulpogato = "3.13.0"
+pulpogato = "3.14.0"
 spotless = "8.12.0"
 spring-boot = "4.2.0"
 spring-dependency-management = "1.1.7"
